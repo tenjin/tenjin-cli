@@ -17,7 +17,7 @@ var data embed.FS
 // Guide is one platform's integration guide.
 type Guide struct {
 	// Name is how the guide is asked for: android, ios, flutter,
-	// react-native, capacitor or unity.
+	// react-native, capacitor, unity or godot.
 	Name string
 	// Package is the Tenjin SDK package the guide integrates, as the
 	// project's dependencies name it.
@@ -32,6 +32,7 @@ var files = []struct{ name, file, pkg string }{
 	{"react-native", "react-native.md", "react-native-tenjin"},
 	{"capacitor", "ionic.md", "ionic-capacitor-tenjin"},
 	{"unity", "unity.md", "com.tenjin.sdk"},
+	{"godot", "godot.md", "tenjin-godot-sdk"},
 }
 
 // Names lists the guides there are.
@@ -86,6 +87,8 @@ func ForProject(p *project.Project) string {
 		return "capacitor"
 	case project.Unity:
 		return "unity"
+	case project.Godot:
+		return "godot"
 	case project.Native:
 		if len(p.Targets) == 1 {
 			return string(p.Targets[0].Platform)

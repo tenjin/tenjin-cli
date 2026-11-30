@@ -16,7 +16,7 @@ if [ -z "$checkout" ]; then
 fi
 out=internal/guides/data
 rm -f "$out"/*.md
-for platform in android ios flutter react-native ionic unity; do
+for platform in android ios flutter react-native ionic unity godot; do
 	git -C "$checkout" show "$revision:guides/$platform/llm-guide.md" > "$out/$platform.md"
 done
 git -C "$checkout" show "$revision:LICENSE.txt" > "$out/LICENSE.txt"
