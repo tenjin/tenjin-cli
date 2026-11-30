@@ -195,6 +195,30 @@ func TestGodotOneKeyForBothPlatforms(t *testing.T) {
 	}
 }
 
+// acceptsAll accepts every key for every app, as Tenjin does an
+// organization's key.
+type acceptsAll struct{}
+
+func (acceptsAll) CheckKey(context.Context, string, string, string) (track.KeyCheck, error) {
+	return track.KeyCheck{Status: track.KeyValid}, nil
+}
+
+// One constant for both platforms that Tenjin accepts for both apps: both
+// checks pass, and nothing says Tenjin refuses it.
+func TestGodotOneKeyAcceptedForBothPlatforms(t *testing.T) {
+	base := testproject.Godot()
+	main := strings.Replace(base[testproject.GodotMain], "const ANDROID_SDK_KEY := \"", "const SDK_KEY := \"", 1)
+	main = strings.Replace(main, "const IOS_SDK_KEY := \""+testproject.IOSKey+"\"\n", "", 1)
+	main = strings.Replace(main, "Tenjin.initialize(IOS_SDK_KEY if OS.get_name() == \"iOS\" else ANDROID_SDK_KEY)", "Tenjin.initialize(SDK_KEY)", 1)
+
+	r := run(t, base.With(testproject.Files{testproject.GodotMain: main}), verify.Options{Keys: acceptsAll{}})
+	expect(t, r, "key.valid", project.Android, verify.Pass)
+	expect(t, r, "key.valid", project.IOS, verify.Pass)
+	if f := find(r, "godot.shared_key", ""); f != nil {
+		t.Errorf("shared key reported: %+v", f)
+	}
+}
+
 // The key chosen by platform may go through a variable first, with the
 // platforms the other way round.
 func TestGodotKeyChosenByPlatformThroughAVariable(t *testing.T) {
