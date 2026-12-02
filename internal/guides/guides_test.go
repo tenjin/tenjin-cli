@@ -15,6 +15,9 @@ func TestEveryGuideIsEmbedded(t *testing.T) {
 	if g, ok := For("Ionic"); !ok || g.Name != "capacitor" {
 		t.Errorf("ionic = %+v", g)
 	}
+	if g, ok := For("Godot"); !ok || g.Package != "tenjin-godot-sdk" {
+		t.Errorf("godot = %+v", g)
+	}
 	if _, ok := For("unreal"); ok {
 		t.Error("there is no Unreal guide")
 	}
