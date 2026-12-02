@@ -152,7 +152,7 @@ func godotResolve(c call, expr string, platform project.Platform, name string, l
 // checkGodotSharedKey says plainly when one key is sent by both the
 // Android and the iOS build. Each is its own app in Tenjin, with its own
 // key, so Tenjin refuses that key for one of them; a refusal of it then
-// says why.
+// says why. A key Tenjin accepted for both is not reported.
 func (r *runner) checkGodotSharedKey(shared []godotKey) {
 	if len(shared) == 0 || r.p.Target(project.Android) == nil || r.p.Target(project.IOS) == nil {
 		return
@@ -173,7 +173,7 @@ func (r *runner) checkGodotSharedKey(shared []godotKey) {
 			explained = true
 		}
 	}
-	if explained {
+	if explained || r.godotKeyAcceptedForBoth(k) {
 		return
 	}
 	r.add(Finding{
@@ -183,6 +183,19 @@ func (r *runner) checkGodotSharedKey(shared []godotKey) {
 		File:   k.File, Line: k.Line,
 		Fix: fix,
 	})
+}
+
+// godotKeyAcceptedForBoth reports whether Tenjin accepted k for the
+// Android app and for the iOS app, as it does an organization's key: then
+// nothing is refused, and there is nothing to warn about.
+func (r *runner) godotKeyAcceptedForBoth(k godotKey) bool {
+	accepted := map[project.Platform]bool{}
+	for _, f := range r.report.Findings {
+		if f.ID == "key.valid" && f.File == k.File && f.Line == k.Line {
+			accepted[f.Platform] = true
+		}
+	}
+	return accepted[project.Android] && accepted[project.IOS]
 }
 
 // checkGodotPlugin checks that the addon is enabled. Enabling it registers
