@@ -128,8 +128,9 @@ func TestGodotFeaturesAreReadFromGDScript(t *testing.T) {
 	expect(t, r, "feature."+project.FeatureUserID, "", verify.Pass)
 	expect(t, r, "feature."+project.FeatureCustomEvents, "", verify.Pass)
 	// A call in a comment sends nothing.
+	// The fix points to the Godot guide's section.
 	f := expect(t, r, "feature."+project.FeaturePurchases, "", verify.Warning)
-	if !strings.Contains(f.Fix, "tenjin-godot-sdk") {
+	if !strings.Contains(f.Fix, "tenjin sdk guide godot") {
 		t.Errorf("fix = %q", f.Fix)
 	}
 }
