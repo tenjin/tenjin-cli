@@ -142,14 +142,24 @@ func writeDocument(w, errw io.Writer, format render.Format, doc tenjinapi.Docume
 			_, _ = fmt.Fprintf(errw, "Hidden %s left out, as the dashboard does: %d; --json lists them too.\n", v.noun, left)
 		}()
 	}
+	none := ""
+	if len(rows) == 0 {
+		none = fmt.Sprintf("No %s.\n", v.noun)
+		if left > 0 {
+			none = fmt.Sprintf("No %s but hidden ones.\n", v.noun)
+		}
+	}
 	if format == render.CSV {
+		if none != "" && errw != nil {
+			_, _ = io.WriteString(errw, none)
+		}
 		if header == nil {
-			header = []string{}
+			return nil
 		}
 		return render.WriteCSV(w, header, rows)
 	}
-	if header == nil {
-		_, err := fmt.Fprintf(w, "No %s.\n", v.noun)
+	if none != "" {
+		_, err := io.WriteString(w, none)
 		return err
 	}
 	var table bytes.Buffer
@@ -184,8 +194,6 @@ func morePages(doc tenjinapi.Document, page int) bool {
 	return body.Links.Next != "" || (body.Meta.PerPage > 0 && page*body.Meta.PerPage < body.Meta.Count)
 }
 
-// tableOf lays a document out as a header and rows. A list with no items has
-// no header.
 func tableOf(doc tenjinapi.Document, v view) (header []string, rows [][]string, left int, err error) {
 	var body struct {
 		Data json.RawMessage `json:"data"`
@@ -241,10 +249,10 @@ func withoutHidden(items []item, hidden string) ([]item, int) {
 }
 
 func itemRows(items []item, v view) ([]string, [][]string) {
-	if len(items) == 0 {
+	columns := v.columns
+	if len(items) == 0 && len(columns) == 0 {
 		return nil, nil
 	}
-	columns := v.columns
 	if len(columns) == 0 {
 		// Every attribute, but the image addresses reports carry for the
 		// dashboard: they make a table too wide to read. --json keeps them.
@@ -258,7 +266,7 @@ func itemRows(items []item, v view) ([]string, [][]string) {
 	for _, c := range columns {
 		header = append(header, strings.ReplaceAll(render.Clean(c), "_", " "))
 	}
-	hasID := len(bytes.TrimSpace(items[0].ID)) > 0
+	hasID := len(items) == 0 || len(bytes.TrimSpace(items[0].ID)) > 0
 	if hasID {
 		header = append(header, "id")
 	}

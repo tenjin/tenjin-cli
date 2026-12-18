@@ -244,7 +244,7 @@ func TestInspectIntegrationWithoutTheTemplates(t *testing.T) {
 	}
 
 	code, stdout, stderr = h.run("apps", "callback-groups", "inspect", "--app", testApp, "--channel", "31")
-	if code != 0 || !strings.Contains(stdout, "unknown") || strings.Contains(stdout, "yes") || !strings.Contains(stderr, "missing_settings and activatable are unknown") {
+	if code != 0 || !strings.Contains(strings.Join(strings.Fields(stdout), " "), "My purchases yes unknown unknown") || !strings.Contains(stderr, "missing_settings and activatable are unknown") {
 		t.Errorf("table: exit = %d, stderr = %q\n%s", code, stderr, stdout)
 	}
 }
