@@ -419,7 +419,10 @@ func writeIntegration(w, errw io.Writer, in *tenjinapi.Integration) error {
 	} else {
 		rows := [][]string{}
 		for _, g := range in.Groups {
-			activatable, missing := "no", text(g["missing_settings"])
+			active, activatable, missing := "no", "no", text(g["missing_settings"])
+			if g["active"] == true {
+				active = "yes"
+			}
 			switch g["activatable"] {
 			case true:
 				activatable = "yes"
@@ -427,7 +430,7 @@ func writeIntegration(w, errw io.Writer, in *tenjinapi.Integration) error {
 				// Its template could not be read.
 				activatable, missing = "unknown", "unknown"
 			}
-			rows = append(rows, []string{text(g["name"]), text(g["event"]), fmt.Sprint(g["active"] == true), activatable, missing, text(g["id"])})
+			rows = append(rows, []string{text(g["name"]), text(g["event"]), active, activatable, missing, text(g["id"])})
 		}
 		if err := render.WriteTable(w, style, []string{"name", "event", "active", "activatable", "missing settings", "id"}, rows); err != nil {
 			return err

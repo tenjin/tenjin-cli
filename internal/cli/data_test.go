@@ -124,6 +124,30 @@ func TestHiddenCampaignsAreLeftOutOfTables(t *testing.T) {
 	}
 }
 
+func TestListsWithNoRowsToShow(t *testing.T) {
+	h := newHarness(t)
+	h.signIn()
+	h.fake.data = map[string]func(*http.Request) (int, any){
+		"/v2/campaigns": func(*http.Request) (int, any) {
+			return http.StatusOK, json.RawMessage(`{"data":[{"id":"` + testApp + `","type":"campaign","attributes":{"name":"Spring","hidden":true}}]}`)
+		},
+		"/v2/reports/spend": func(*http.Request) (int, any) {
+			return http.StatusOK, json.RawMessage(`{"data":[]}`)
+		},
+	}
+	if code, stdout, _ := h.run("campaigns", "list"); code != 0 || stdout != "No campaigns but hidden ones.\n" {
+		t.Errorf("table: exit = %d, stdout = %q", code, stdout)
+	}
+	code, stdout, stderr := h.run("campaigns", "list", "-o", "csv")
+	if code != 0 || stdout != "name,channel id,app id,id\n" || !strings.Contains(stderr, "No campaigns but hidden ones.") {
+		t.Errorf("csv: exit = %d, stdout = %q, stderr = %q", code, stdout, stderr)
+	}
+	code, stdout, stderr = h.run("reports", "spend", "--from", "2026-10-01", "--to", "2026-10-01", "-o", "csv")
+	if code != 0 || stdout != "" || !strings.Contains(stderr, "No rows.") {
+		t.Errorf("report csv: exit = %d, stdout = %q, stderr = %q", code, stdout, stderr)
+	}
+}
+
 // At a terminal, a list shows its view's columns, a report every column the
 // API sent in its order, and one resource all its fields.
 func TestDataTables(t *testing.T) {
