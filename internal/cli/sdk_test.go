@@ -35,6 +35,7 @@ func TestSDKGuideForTheProject(t *testing.T) {
 		{testproject.Flutter(), "Tenjin Flutter"},
 		{testproject.IOSNative(), "Tenjin iOS"},
 		{testproject.Unity(), "Unity"},
+		{testproject.Godot(), "Tenjin Godot SDK"},
 	} {
 		dir := testproject.Write(t, c.files)
 		code, stdout, stderr := h.run("sdk", "guide", "--path", dir, "--json")
